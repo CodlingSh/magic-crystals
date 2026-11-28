@@ -11,11 +11,13 @@ class Checkerboard {
     void updatePalette() {
       for (uint8_t i = 0; i < 8; i++) {
         if ((i + phase) % 8 < 4) {
-          gfx_setPaletteEntry(i, gfx_rgb(170, 221, 255));
+          pal::setFx(i, 0xBBF);
         } else {
-          gfx_setPaletteEntry(i, gfx_rgb(34, 85, 136));
+          pal::setFx(i, 0x556);
         }
       }
+
+      pal::commit();
     }
 
     void update() {
@@ -29,26 +31,28 @@ class Checkerboard {
 
       
     }
-
+    
     void draw() {
-      float distance = 0;
+      for (int y = 60; y < 128; y++) {
 
-      for (int y = 59; y < 128; y++) {
-        distance = 256.0f / (y - 40);
+        int depth = y - 40;
+        int stripZ = 1024 / depth;
 
         for (int x = 0; x < 128; x++) {
-          float worldX = (x - 63.5f) * distance / 128;
 
-          int tileX = floorf(worldX);
-          int stripZ = floorf(distance * 4);
+          int numerator = 2 * x - 127;
 
+          if (numerator < 0)
+            numerator -= depth - 1;
+
+          int tileX = numerator / depth;
           int color = (stripZ + tileX * 4) & 7;
 
           gfx_pixel(x, y, color);
         }
-
       }
     }
+
 };
 
 #endif
