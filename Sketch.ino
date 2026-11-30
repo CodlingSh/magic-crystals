@@ -1,4 +1,5 @@
 #include "globals.h"
+#include "sprites.h"
 #include "checkerboard.h"
 
 Checkerboard checkerboard;
