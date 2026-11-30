@@ -1,11 +1,14 @@
 #ifndef CHECKERBOARD_H
 #define CHECKERBOARD_H
 
+#include "sprites.h"
+
 class Checkerboard {
   private: 
     uint8_t phase = 0;
     uint8_t timer = 0;
-    bool moving = true;
+    bool moving = false;//true;
+    bool turning = false;
   public:
 
     void updatePalette() {
@@ -28,29 +31,43 @@ class Checkerboard {
         phase = (phase + 1) % 8;
         updatePalette();
       }
-
-      
     }
     
     void draw() {
-      for (int y = 60; y < 128; y++) {
+      constexpr int FLOOR_START = 30;
+      constexpr int HORIZON = -7;
+      constexpr int DEPTH_SCALE = 400;
+      constexpr int CURVATURE = 0;
 
-        int depth = y - 40;
-        int stripZ = 1024 / depth;
+      if (turning) {
+        moving = false;
+        gfx_blit(, x, y, width, height, transparent);
+      }
+
+      
+      for (int y = FLOOR_START; y < 128; y++) {
+        int depth = y - HORIZON;
+        int stripZ = (DEPTH_SCALE * 4) / depth;
+        int denominator = 256 * depth;
 
         for (int x = 0; x < 128; x++) {
+          int dx = 2 * x - 127;
+          int floorStart = FLOOR_START + (dx * dx * CURVATURE) / 16384;
 
-          int numerator = 2 * x - 127;
+          if (y < floorStart) continue;
+
+          int numerator = dx * DEPTH_SCALE;
 
           if (numerator < 0)
-            numerator -= depth - 1;
-
-          int tileX = numerator / depth;
+            numerator -= denominator - 1;
+            
+          int tileX = numerator / denominator;
           int color = (stripZ + tileX * 4) & 7;
 
           gfx_pixel(x, y, color);
         }
       }
+      
     }
 
 };
