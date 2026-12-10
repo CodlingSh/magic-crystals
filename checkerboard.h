@@ -7,9 +7,14 @@ class Checkerboard {
   private: 
     uint8_t phase = 0;
     uint8_t timer = 0;
+    uint8_t turnFrame = 0;
     bool moving = false;//true;
-    bool turning = false;
+    bool turning = true;
   public:
+
+    bool isTurning() {
+      return turning;
+    }
 
     void updatePalette() {
       for (uint8_t i = 0; i < 8; i++) {
@@ -23,14 +28,47 @@ class Checkerboard {
       pal::commit();
     }
 
+    void drawTurn() {
+      const uint8_t* sprite = turns[turnFrame];
+      uint8_t row[64];
+
+      for (int y = 0; y < 98; y++) {
+        for (int x = 0; x < 64; x++) {
+          uint8_t data = sprite[y * 16 + (x >> 2)];
+          uint8_t shift = 6 - ((x & 3) * 2);
+
+          uint8_t pair = (data >> shift) & 3;
+
+          uint8_t left  = (pair & 2) ? 0 : 4;
+          uint8_t right = (pair & 1) ? 0 : 4;
+
+          row[x] = left | (right << 4);
+        }
+
+        gfx_blit(row, 0, y + 30, 128, 1, -1);
+      }
+    }
+
     void update() {
       timer++;
 
-      if (timer >= 4 && moving) {
+      if (timer >= 4) {
+        if (turning) {
+          turnFrame = (turnFrame + 1) % 13;
+          drawTurn();
+          if (turnFrame == 0) {
+            phase = (phase + 4) & 7;
+            updatePalette();
+          }
+        }
+        else if (moving) {
+          phase = (phase + 1) & 7;
+          updatePalette();
+        }
+
         timer = 0;
-        phase = (phase + 1) % 8;
-        updatePalette();
       }
+
     }
     
     void draw() {
@@ -40,8 +78,8 @@ class Checkerboard {
       constexpr int CURVATURE = 0;
 
       if (turning) {
-        moving = false;
-        gfx_blit(, x, y, width, height, transparent);
+        drawTurn();
+        return;
       }
 
       
