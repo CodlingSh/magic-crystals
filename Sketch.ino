@@ -33,32 +33,48 @@ void setup() {
   gfx_setPaletteEntry(8, gfx_rgb(23, 41, 64));
   gfx_clear(13);
 
-  checkerboard.updatePalette();
   checkerboard.draw();
+  checkerboard.updatePalette();
 }
 
-uint32_t frameStart, frameTime, cpuLoad = 0;
+uint32_t frameStart, frameTime, cpuLoad, cpuMax = 0;
 
 void loop() {
 
   if (!chgame.nextFrame()) return;
   gfx_wait();
+  chgame.pollButtons();
 
   frameStart = micros();
   
   checkerboard.update();
+  // if (checkerboard.isTurning()) {
+  //   checkerboard.draw();
+  // }
+
+  monitorCPU();
+
+  gfx_flushAsync();  
+}
+
+void monitorCPU() {
+  // Clear the top 10 rows using palette index 13
+  memset(gfx_fb, 0xDD, 64 * 10);
 
   // Display CPU usage
   char buffer[24];
   char* p = fmtStr(buffer, "CPU: ");
-  p = fmtInt(p, cpuLoad);
+  p = fmtInt(p, cpuMax);
   fmtStr(p, "%");
 
   text35x2(0, 0, buffer, 9);
-  
-  gfx_flushAsync();
 
   // Calculate CPU usage
   frameTime = micros() - frameStart;
-  cpuLoad = (frameTime * 100) / 16667; 
+  cpuLoad = (frameTime * 100) / 16667;
+
+  // Calculate Max CPU load
+  if (cpuLoad > cpuMax) {
+    cpuMax = cpuLoad;
+  }
 }
