@@ -14,13 +14,13 @@ const uint16_t catppuccin[16] = {
     0x556, // 6  - Surface 2
     0x556, // 7  - Surface 2
     0x223, // 8  - Base (sky)
-    0x112, // 9  - Crust (shadow)
+    0x111, // 9  - black
     0xCDF, // 10 - Text
     0xE8A, // 11 - Red
-    0xAD9, // 12 - Green
-    0x8BF, // 13 - Blue
-    0xFDA, // 14 - Yellow
-    0xCAF  // 15 - Mauve
+    0x99A, // Gray  - Shirt
+    0x865, // Brown - Hair
+    0xFCA, // Peach - Skin
+    0x77B, // Blue  - Pants
   };
 
 void setup() {
@@ -40,17 +40,29 @@ void setup() {
 uint32_t frameStart, frameTime, cpuLoad, cpuMax = 0;
 
 void loop() {
+  bool wasTurning;
 
   if (!chgame.nextFrame()) return;
+
   gfx_wait();
   chgame.pollButtons();
 
+  // Turn on button press
+  if (chgame.pressed(RIGHT_BUTTON) && !checkerboard.isTurning()) {
+    checkerboard.makeTurn(true);
+  }
+
   frameStart = micros();
   
+  wasTurning = checkerboard.isTurning();
   checkerboard.update();
-  // if (checkerboard.isTurning()) {
-  //   checkerboard.draw();
-  // }
+
+  if (wasTurning && !checkerboard.isTurning()) {
+    checkerboard.draw();
+  }
+
+  Gfx.drawSprite(playerSpr, 53, 90, 22, 30, 0);
+  
 
   monitorCPU();
 
