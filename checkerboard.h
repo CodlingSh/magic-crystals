@@ -9,11 +9,22 @@ class Checkerboard {
     uint8_t timer = 0;
     uint8_t turnFrame = 0;
     bool moving = false;//true;
-    bool turning = true;
+    bool turning = false;
   public:
 
     bool isTurning() {
       return turning;
+    }
+
+    void makeTurn(bool dir) {
+      // true = turn left
+      // false = turn right
+      if (turning) return;
+
+      turning = true;
+      moving = false;
+      turnFrame = 0;
+      timer = 0;
     }
 
     void updatePalette() {
@@ -54,11 +65,15 @@ class Checkerboard {
 
       if (timer >= 4) {
         if (turning) {
-          turnFrame = (turnFrame + 1) % 13;
           drawTurn();
-          if (turnFrame == 0) {
+          turnFrame++;
+
+          // Stop after completing turn
+          if (turnFrame == 13) {
             phase = (phase + 4) & 7;
             updatePalette();
+            turning = false;
+            moving = true;
           }
         }
         else if (moving) {
